@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, Link } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 
 // Auth Pages
@@ -172,14 +172,25 @@ const MyBookingsPage = () => {
                       </div>
                     </div>
 
-                    {/* Bottom Row: Location icon/notes, Date */}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    {/* Bottom Row: Location icon/notes, Date & Live Link */}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#6B7280', fontSize: 13 }}>
                         <span style={{ color: '#EF4444' }}>📍</span> 
                         {b.notes ? (b.notes.length > 30 ? b.notes.slice(0, 30) + '...' : b.notes) : (b.address || 'Address provided')}
                       </div>
-                      <div style={{ fontSize: 13, color: '#9CA3AF', fontWeight: 500 }}>
-                        {new Date(b.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                        {isPending && (
+                          <Link
+                            to={`/bookings/${b._id}`}
+                            onClick={(e) => e.stopPropagation()}
+                            style={{ fontSize: 12, fontWeight: 700, color: '#B45309', textDecoration: 'underline' }}
+                          >
+                            Track Status →
+                          </Link>
+                        )}
+                        <div style={{ fontSize: 13, color: '#9CA3AF', fontWeight: 500 }}>
+                          {new Date(b.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        </div>
                       </div>
                     </div>
 

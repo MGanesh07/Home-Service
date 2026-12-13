@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { servicesAPI, bookingsAPI } from '../../api';
 import Header from '../../components/common/Header';
@@ -9,6 +9,7 @@ const BOOKING_STATE = { IDLE: 'IDLE', MODAL: 'MODAL', SUCCESS: 'SUCCESS' };
 
 const ServicesPage = () => {
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -68,13 +69,18 @@ const ServicesPage = () => {
     if (!bookingForm.address?.trim()) return toast.error('Please enter your address');
     setSubmitting(true);
     try {
-      await bookingsAPI.create({
+      const { data } = await bookingsAPI.create({
         serviceId: selectedService._id,
         address: bookingForm.address.trim(),
         notes: bookingForm.notes,
         scheduledDate: bookingForm.date,
       });
-      setBookingState(BOOKING_STATE.SUCCESS);
+      if (data?.booking?._id) {
+        toast.success('Booking created! Finding a professional…');
+        navigate(`/bookings/${data.booking._id}`);
+      } else {
+        setBookingState(BOOKING_STATE.SUCCESS);
+      }
     } catch (err) {
       toast.error(err.response?.data?.message || 'Booking failed. Please try again.');
       setBookingState(BOOKING_STATE.IDLE);
