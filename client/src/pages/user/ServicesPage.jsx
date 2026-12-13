@@ -15,7 +15,7 @@ const ServicesPage = () => {
   const [activeCategory, setActiveCategory] = useState(searchParams.get('category') || 'All');
   const [bookingState, setBookingState] = useState(BOOKING_STATE.IDLE);
   const [selectedService, setSelectedService] = useState(null);
-  const [bookingForm, setBookingForm] = useState({ date: '', notes: '' });
+  const [bookingForm, setBookingForm] = useState({ date: '', notes: '', address: '' });
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -58,18 +58,19 @@ const ServicesPage = () => {
     const yyyy = tomorrow.getFullYear();
     const mm = String(tomorrow.getMonth() + 1).padStart(2, '0');
     const dd = String(tomorrow.getDate()).padStart(2, '0');
-    setBookingForm({ date: `${yyyy}-${mm}-${dd}`, notes: '' });
+    setBookingForm({ date: `${yyyy}-${mm}-${dd}`, notes: '', address: '' });
     setBookingState(BOOKING_STATE.MODAL);
   };
 
   const handleBook = async (e) => {
     e.preventDefault();
     if (!bookingForm.date) return toast.error('Please select a date');
+    if (!bookingForm.address?.trim()) return toast.error('Please enter your address');
     setSubmitting(true);
     try {
       await bookingsAPI.create({
         serviceId: selectedService._id,
-        address: bookingForm.date, // reusing address field to carry date; server stores it fine
+        address: bookingForm.address.trim(),
         notes: bookingForm.notes,
         scheduledDate: bookingForm.date,
       });
@@ -265,6 +266,18 @@ const ServicesPage = () => {
               </div>
 
               <form onSubmit={handleBook}>
+                <div className="form-group">
+                  <label className="form-label">Address *</label>
+                  <input
+                    id="booking-address"
+                    type="text"
+                    className="form-input"
+                    placeholder="Flat, street, area…"
+                    value={bookingForm.address}
+                    onChange={(e) => setBookingForm({ ...bookingForm, address: e.target.value })}
+                    required
+                  />
+                </div>
                 <div className="form-group">
                   <label className="form-label">Preferred Date *</label>
                   <input

@@ -1,13 +1,17 @@
 const Booking = require('../models/Booking');
 const Service = require('../models/Service');
 
-// POST /api/bookings  — Create a new booking (date + instructions only)
+// POST /api/bookings  — Create a new booking
 const createBooking = async (req, res, next) => {
   try {
-    const { serviceId, notes, scheduledDate } = req.body;
+    const { serviceId, address, notes, scheduledDate } = req.body;
 
     if (!serviceId) {
       return res.status(400).json({ success: false, message: 'Service is required' });
+    }
+
+    if (!address?.trim()) {
+      return res.status(400).json({ success: false, message: 'Address is required' });
     }
 
     const service = await Service.findById(serviceId);
@@ -28,7 +32,7 @@ const createBooking = async (req, res, next) => {
       serviceId,
       status: 'SEARCHING',
       price: service.basePrice,
-      address: scheduledDate || parsedDate.toDateString(), // store the date string in address field
+      address: address?.trim(),
       notes: notes || '',
       scheduledTime: parsedDate,
     });
