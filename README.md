@@ -17,8 +17,8 @@ A full-stack web application for booking and managing home services.
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/MGanesh07/home-services.git
-   cd home-services
+   git clone https://github.com/MGanesh07/Home-Service.git
+   cd Home-Service
    ```
 
 2. Setup Backend Server:
