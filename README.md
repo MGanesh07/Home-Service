@@ -144,7 +144,7 @@ This project was built using **Antigravity**. **Code0** was used for the followi
 
 3. **Fixing Address Saved as Date with Form & Server Validation (`953a316`)**
    - **How Code0 helped:** Replaced the workaround that stored `scheduledDate` in `Booking.address` by adding a required `Address *` input and client-side check in `client/src/pages/user/ServicesPage.jsx`, alongside required non-empty `address` validation in `createBooking` (`server/controllers/bookingController.js`).
-   - **Verified:** Inspected the committed diff (`953a316`), ran `node --check` and `npx vite build`, and verified in Chrome that empty (`required`) and whitespace-only (`"Please enter your address"` toast) submissions are refused while a real address (`42 MG Road, Indiranagar, Bengaluru`) persists and renders on `/bookings/:id`, `/bookings`, and the worker request/active job UI.
+   - **Verified:** Inspected the committed diff (`953a316`), ran `node --check` and `npx vite build`, verified in Chrome that empty (`required`) and spaces-only (`"Please enter your address"` toast) addresses were refused by the form while a valid address (`42 MG Road, Indiranagar, Bengaluru`) persisted and rendered on `/bookings/:id` and the worker request/active job UI, and verified the server check via a direct `POST /api/bookings` with a blank address (`400 Bad Request`: `"Address is required"`).
    - **Outcome:** Bookings now validate, store, and display an explicit customer street address.
 
 **Subsequent Bug Fixes via Antigravity (Found During Live Testing):**
@@ -157,9 +157,9 @@ This project was built using **Antigravity**. **Code0** was used for the followi
   - `node server.js` started cleanly with local MongoDB connected (`localhost:27017`) and Socket.io ready (`GET /api/health` returned `200 OK` on server verification).
 - **Live Two-User Browser E2E Test (Passed):**
   - Tested in Chrome on `http://localhost:5173` using `Demo Worker` (`Rajesh Kumar`) and `Demo User` (`Test User`) in an isolated browser context:
-    - **Address validation:** Empty and whitespace-only addresses were refused on `/services` (no `POST /api/bookings` sent).
+    - **Address validation:** Empty and spaces-only addresses were refused by the form on `/services` (no `POST /api/bookings` sent), and a direct `POST /api/bookings` with a blank address using the demo customer returned `400 Bad Request` (`"Address is required"`).
     - **Booking & redirect:** Booking `Full Home Cleaning` with `42 MG Road, Indiranagar, Bengaluru` returned `201 Created` and redirected to `/bookings/:id` showing `SEARCHING` and the entered address.
     - **Worker online persistence & request delivery:** Worker toggled online (`PUT /api/workers/availability` → `200`), stayed connected with zero `🔴 Socket disconnected` logs, received the `NEW BOOKING REQUEST` popup, and accepted (`✓ Accept`).
     - **Live customer update & job completion:** Customer `/bookings/:id` updated live without reloading to `ASSIGNED` with `Rajesh Kumar`, ETA, and address; stepping the worker through `Start Journey` → `Mark Arrived` → `Start Work` → `Complete Job` updated the worker's `Total Jobs` (`142` → `143`) and `Recent Jobs` and updated the customer page live to `COMPLETED` (`Service Completed!`), with zero HTTP 4xx/5xx or JS console errors.
-  - *(Earlier E2E pass on `/bookings`: confirmed active bookings display the entered address and the `Track Status →` link navigates to `/bookings/:id`.)*
+  - *(Note: Address display on `/bookings` was not checked in the final test run; in an earlier pre-fix run on `/bookings`, the entered address rendered on the resulting `CANCELLED` booking and `Track Status →` on an active `PENDING` booking navigated to `/bookings/:id`.)*
   - *(Note: An optional direct `evaluate_script` fetch to `/api/workers?category=Cleaning` was blocked by a user-configured MCP deny rule; DB online persistence was confirmed by the `200` `PUT /api/workers/availability` response, zero socket disconnects, and successful live dispatch. No automated unit/integration test suite exists.)*
