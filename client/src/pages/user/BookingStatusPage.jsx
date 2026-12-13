@@ -46,6 +46,14 @@ const BookingStatusPage = () => {
     }
   }, [id]);
 
+  // Worker accepted this booking
+  const handleBookingConfirmed = useCallback((data) => {
+    if (data.bookingId?.toString() === id) {
+      setBooking((prev) => prev ? { ...prev, status: data.status, workerId: data.worker, estimatedArrival: data.estimatedArrival } : prev);
+      toast.success(`✅ Booking accepted by ${data.worker?.name || 'a professional'}`, { duration: 4000 });
+    }
+  }, [id]);
+
   const handleBookingCancelled = useCallback((data) => {
     if (data.bookingId?.toString() === id) {
       setBooking((prev) => prev ? { ...prev, status: 'CANCELLED' } : prev);
@@ -53,14 +61,26 @@ const BookingStatusPage = () => {
     }
   }, [id]);
 
+  // No available professionals found
+  const handleNoWorkersAvailable = useCallback((data) => {
+    if (data.bookingId?.toString() === id) {
+      setBooking((prev) => prev ? { ...prev, status: 'CANCELLED', cancelReason: data.message } : prev);
+      toast.error(data.message || 'No professionals available right now.', { duration: 4000 });
+    }
+  }, [id]);
+
   useEffect(() => {
     on('status_update', handleStatusUpdate);
+    on('booking_confirmed', handleBookingConfirmed);
     on('booking_cancelled', handleBookingCancelled);
+    on('no_workers_available', handleNoWorkersAvailable);
     return () => {
       off('status_update', handleStatusUpdate);
+      off('booking_confirmed', handleBookingConfirmed);
       off('booking_cancelled', handleBookingCancelled);
+      off('no_workers_available', handleNoWorkersAvailable);
     };
-  }, [on, off, handleStatusUpdate, handleBookingCancelled]);
+  }, [on, off, handleStatusUpdate, handleBookingConfirmed, handleBookingCancelled, handleNoWorkersAvailable]);
 
   const handleCancel = async () => {
     if (!window.confirm('Are you sure you want to cancel this booking?')) return;

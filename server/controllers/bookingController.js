@@ -33,6 +33,11 @@ const createBooking = async (req, res, next) => {
       scheduledTime: parsedDate,
     });
 
+    // Start searching for available workers
+    if (global.bookingManager) {
+      global.bookingManager.startSearch(booking._id.toString());
+    }
+
     // Populate for response
     const populated = await Booking.findById(booking._id)
       .populate('serviceId', 'name category icon estimatedDuration basePrice')
